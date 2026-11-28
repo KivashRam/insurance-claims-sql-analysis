@@ -26,7 +26,7 @@ knowing which factors drive them helps decide where to focus reviews.
   it to duplicate rows in the lookup table (I'd run the insert twice), rebuilt
   it, and the counts came back correct. Now I check row counts after every
   join, because a join can silently multiply rows without any error.
-
+- Cross-checked key findings in Excel (pivot tables, XLOOKUP); results matched SQL.
 ## Key findings
 1. **Fraud concentrates in Major Damage claims:** 60.5% fraud rate
    vs. 6.7–12.9% for other severities. → Fraud reviews targeted at Major
