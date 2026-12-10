@@ -8,7 +8,7 @@ knowing which factors drive them helps decide where to focus reviews.
 ## Data
 - Source: [Kaggle – Auto Insurance Claims Data](https://www.kaggle.com/datasets/buntyshah/auto-insurance-claims-data)
 - 1,000 claims, 3 states; may be synthetic, so findings are directional
-- Tools: MySQL, DBeaver
+- Tools: MySQL, DBeaver, Excel, Power BI
 
 ## Data preparation
 - Fixed a misspelled source column (policy_deductable → policy_deductible)
@@ -47,6 +47,13 @@ knowing which factors drive them helps decide where to focus reviews.
 5. **No meaningful effect from state or deductible:** state fraud rates
    22.8–25.9%; average claims $51.6k–$54.0k across deductibles.
    → There's no strong case here for state-specific fraud rules or different thresholds by deductible.
+   
+## Dashboard
+![Claims dashboard](dashboard.png)
+Built in Power BI: cleaned the raw CSV in Power Query (removed an empty column,
+fixed a misspelled field, set column types, relabeled "?" values) and wrote DAX
+measures for total claims, fraud claims, and fraud rate. All figures match the
+SQL and Excel results.
 
 ## Limitations
 The data is about 1,000 claims across only three states, and it may be
