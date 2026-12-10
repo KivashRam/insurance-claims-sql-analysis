@@ -9,7 +9,7 @@ knowing which factors drive them helps decide where to focus reviews.
 - Source: [Kaggle – Auto Insurance Claims Data](https://www.kaggle.com/datasets/buntyshah/auto-insurance-claims-data)
 - 1,000 claims, 3 states; may be synthetic, so findings are directional
 - Tools: MySQL, DBeaver, Excel, Power BI
-
+- Fraud flag: each claim's `fraud_reported` value in the source data ('Y' or 'N') is converted to 1/0; the fraud rate for any group is the average of that flag (fraud claims ÷ total claims). This is fraud *as labeled in the dataset*, not independently confirmed.
 ## Data preparation
 - Fixed a misspelled source column (policy_deductable → policy_deductible)
 - Split the flat file into three tables (policies, incidents, claim_amounts)
@@ -27,6 +27,46 @@ knowing which factors drive them helps decide where to focus reviews.
   it, and the counts came back correct. Now I check row counts after every
   join, because a join can silently multiply rows without any error.
 - Cross-checked key findings in Excel (pivot tables, XLOOKUP); results matched SQL.
+## Schema
+```mermaid
+erDiagram
+    POLICIES ||--|| INCIDENTS : "policy_number"
+    POLICIES ||--|| CLAIM_AMOUNTS : "policy_number"
+    POLICIES {
+        string policy_number PK
+        string policy_state
+        int policy_deductible
+        float policy_annual_premium
+        int age
+    }
+    INCIDENTS {
+        string policy_number FK
+        string incident_type
+        string incident_severity
+        string police_report_available
+        string collision_type
+    }
+    CLAIM_AMOUNTS {
+        string policy_number FK
+        int total_claim_amount
+        int injury_claim
+        int property_claim
+        int vehicle_claim
+        string fraud_reported
+    }
+```
+The flat `claims` table (1,000 rows) was split into these three tables, linked one-to-one by `policy_number`. Only key columns are shown.
+## Key query
+Fraud rate by incident severity (Finding 1):
+```sql
+SELECT incident_severity,
+       COUNT(*) AS claim_count,
+       ROUND(AVG(CASE WHEN fraud_reported = 'Y' THEN 1 ELSE 0 END) * 100, 1) AS fraud_rate_pct
+FROM claims
+GROUP BY incident_severity
+ORDER BY fraud_rate_pct DESC;
+```
+Averaging a 1/0 flag gives the share of claims marked as fraud in each group.
 ## Key findings
 1. **Fraud concentrates in Major Damage claims:** 60.5% fraud rate
    vs. 6.7–12.9% for other severities. → Fraud reviews targeted at Major
