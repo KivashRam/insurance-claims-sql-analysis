@@ -61,7 +61,6 @@ synthetic, so I'd treat the findings as directional. A larger sample would
 make small differences, like the state fraud rates, more reliable. On the data side, I'd also need input from the claims team to know if blank police reports mean no report was filed or if it's just a logging gap.
 
 ## Next steps
-- Build a Power BI dashboard for these findings
 - Test whether severity and incident type predict fraud in a larger, real dataset
 - Apply the same approach to a healthcare claims project
 
